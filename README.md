@@ -117,6 +117,7 @@ PREcmd can be used to setup the stage for a certain table, loading pictures or w
 As the default settings tells, it will search for a file called <tablename>.pre.cmd and call it if found.
 If you start "Blood Machines (VPW 2022).vpx" it will try to find "Blood Machines (VPW 2022).pre.cmd" before starting the table.
 After the table has quit, "Blood Machines (VPW 2022).post.cmd" will be searched. It will also search for VPinballX.starter.pre/post.cmd and call it for every table started.
+The search is local first: the cmd files are looked for next to the ini in use and next to the table file. When the ini in use is not next to the executable (e.g. a local ini in the table directory), the same file names are additionally searched next to the executable as a last resort.
 
 When VPinballX.starter is triggered it tries to find the process name of the caller. When starting a table from Windows Explorer, the caller is "explorer".
 This information can be used to have different PRE and POST scripts depending on the caller:

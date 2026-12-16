@@ -722,8 +722,8 @@ Default.RevertX7=VPinballX74.exe
                     List<string> PREcmdExtensions = new List<string> {StripQuotes(configFileFromPath["VPinballX.starter"][$"PREcmdExtension.{parentProcessName}"]),
                                                  StripQuotes(configFileFromPath["VPinballX.starter"]["PREcmdExtension"] ?? ".pre.cmd") };
 
-                    StartPrePostCommands(PREcmdExtensions, strSettingsIniFilePath, argsWithTable);
-                    StartPrePostCommands(PREcmdExtensions, tableFilename, argsWithTable);
+                    StartPrePostCommands(PREcmdExtensions, strSettingsIniFilePath, argsWithTable, strExeFilePath);
+                    StartPrePostCommands(PREcmdExtensions, tableFilename, argsWithTable, strExeFilePath);
                 }
                 const string fallbackLauncherVersion = "99.9.9";
                 string launcherFileVersion = fallbackLauncherVersion;
@@ -820,8 +820,8 @@ Default.RevertX7=VPinballX74.exe
                     List<string> POSTcmdExtensions = new List<string> {StripQuotes(configFileFromPath["VPinballX.starter"][$"POSTcmdExtension.{parentProcessName}"]),
                                                  StripQuotes(configFileFromPath["VPinballX.starter"]["POSTcmdExtension"] ?? ".post.cmd") };
 
-                    StartPrePostCommands(POSTcmdExtensions, tableFilename, argsWithTable);
-                    StartPrePostCommands(POSTcmdExtensions, strSettingsIniFilePath, argsWithTable);
+                    StartPrePostCommands(POSTcmdExtensions, tableFilename, argsWithTable, strExeFilePath);
+                    StartPrePostCommands(POSTcmdExtensions, strSettingsIniFilePath, argsWithTable, strExeFilePath);
                 }
                 Environment.Exit(0);
 
@@ -841,13 +841,20 @@ Default.RevertX7=VPinballX74.exe
             Environment.Exit(1);
 
         }
-        void StartPrePostCommands(List<string> prepostExtensions, string scriptBasedFilename, List<string> mArgs)
+        void StartPrePostCommands(List<string> prepostExtensions, string scriptBasedFilename, List<string> mArgs, string fallbackDirectory = "")
         {
             foreach (var prepostExtension in prepostExtensions)
             {
                 if (prepostExtension is not null && !prepostExtension.Equals(""))
                 {
                     string prepostCommand = Path.ChangeExtension(scriptBasedFilename, prepostExtension);
+
+                    // Local files first: if the script is not next to the ini/table in use,
+                    // fall back to the same file name next to the executable as last resort.
+                    if (!File.Exists(prepostCommand) && !string.IsNullOrEmpty(fallbackDirectory))
+                    {
+                        prepostCommand = Path.Combine(fallbackDirectory, Path.GetFileName(prepostCommand));
+                    }
 
                     if (File.Exists(prepostCommand))
                     {

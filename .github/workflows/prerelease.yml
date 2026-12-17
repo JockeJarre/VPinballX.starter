@@ -54,7 +54,7 @@ jobs:
            done
            rm *.json
       - id: create_release
-        uses: ncipollo/release-action@v2
+        uses: ncipollo/release-action@v1
         with:
           prerelease: true
           name: "VPinballX.starter-${{ needs.version.outputs.tag }}"

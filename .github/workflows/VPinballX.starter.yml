@@ -22,8 +22,8 @@ jobs:
           - rid: win-x64
             config: Release
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '8.x'
       - id: version
@@ -54,7 +54,7 @@ jobs:
           cp README.md tmp/VPinballX.starter.ReadMe.txt
           cp LICENSE tmp/LICENSE.GPL3
           cat doc/*.LICENSE.txt > tmp/VPinballX.starter.licenses.txt
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: VPinballX.starter-${{ steps.version.outputs.tag }}-${{ matrix.config }}-${{ matrix.rid }}
           path: tmp

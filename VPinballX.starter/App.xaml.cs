@@ -386,7 +386,36 @@ namespace VPinballX.starter
                 {
                     string iniInTableDir = Path.Combine(tableDirectory, strIniConfigFilename);
 
-                    // Prefer INI in table directory, fall back to exe directory
+                    // IniTreeSearch=true (read from the ini next to the executable): search for
+                    // VPinballX.starter.ini upwards, starting at the table directory. The first
+                    // file found takes over all settings; the exe directory ini is only used as
+                    // fallback when nothing is found in the tree.
+                    string exeIniPath = Path.Combine(strExeFilePath, strIniConfigFilename);
+                    if (File.Exists(exeIniPath))
+                    {
+                        var iniTreeConfig = new ConfigParser(exeIniPath);
+                        if (iniTreeConfig["VPinballX.starter"] != null)
+                        {
+                            bool iniTreeSearch = new string[] { "true", "1", "yes" }.Any((iniTreeConfig["VPinballX.starter"]["IniTreeSearch"] ?? "false").Trim().ToLower().Contains);
+
+                            if (iniTreeSearch)
+                            {
+                                DirectoryInfo? walkDir = new DirectoryInfo(tableDirectory);
+                                while (walkDir is not null)
+                                {
+                                    string candidateIni = Path.Combine(walkDir.FullName, strIniConfigFilename);
+                                    if (File.Exists(candidateIni))
+                                    {
+                                        iniInTableDir = candidateIni;
+                                        break;
+                                    }
+                                    walkDir = walkDir.Parent;
+                                }
+                            }
+                        }
+                    }
+
+                    // Prefer INI in table directory (or found in the tree), fall back to exe directory
                     if (File.Exists(iniInTableDir))
                     {
                         strSettingsIniFilePath = iniInTableDir;
@@ -460,6 +489,9 @@ tempConfigFile["VPinballX.starter"] != null)
                     const string strDefaultIniConfig =
             @";A Configuration file for VPinballX.starter
 [VPinballX.starter]
+;IniTreeSearch=true makes VPinballX.starter search for VPinballX.starter.ini files upwards, starting at the table directory: the first file found takes over all settings, the ini next to the executable is only used when none is found.
+;IniTreeSearch=false
+
 ;ActivateConfig allows you to switch to a different ini file when setting the state of the NumLock, ScrollLock, CapsLock, LeftShift, RightShift, LeftCtrl, and RightCtrl keys before starting.
 #ActivateConfig.ScrollLock=VPinballX.starter.ScrollLock.ini
 ;ActivateSetting allows you to switch to a different VPinballX.exe when setting the state of the NumLock, ScrollLock, CapsLock, LeftShift, RightShift, LeftCtrl, and RightCtrl keys before starting.

@@ -6,6 +6,8 @@ Using a small ini file similar to this one:
 ``` ini
 ;A Configuration file for VPinballX.starter
 [VPinballX.starter]
+;Search for VPinballX.starter.ini files upwards from the table directory (see IniTreeSearch below)
+;IniTreeSearch=false
 ;DefaultVersion when started without any table param.
 DefaultVersion=10.80
 LogVersions=1
@@ -174,6 +176,8 @@ AddPath=C:\Temp
 
 If a table file is given, VPinballX.starter first looks for `VPinballX.starter.ini` in the table directory. If found it is used, otherwise the `VPinballX.starter.ini` next to the exe is used as fallback.
 This makes it possible to use a completely different VPX version for tables in a directory. e.g. VR or to start a later version of VPX.
+
+With `IniTreeSearch=true` in the ini next to the exe, the search walks upwards from the table directory: the first `VPinballX.starter.ini` found (table directory first, then each parent directory) takes over all settings. The ini next to the exe is only used when nothing is found in the tree. This is useful when tables are spread over a deep folder structure and a higher level ini should apply to all of them, e.g. one ini for everything below `Tables\`. The found ini is used as is (no merging with the exe ini), so it must be complete.
 
 # ScrollLock and NumLock ini support
 
